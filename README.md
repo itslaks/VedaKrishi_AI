@@ -2,7 +2,7 @@
 
 # 🌾 VedaKrishi AI — Bharat's Smartest Farming Companion
 
-![VedaKrishi AI Banner](https://images.unsplash.com/photo-1595844730298-b960ffbbfe60?auto=format&fit=crop&q=80&w=1200)
+![VedaKrishi AI Banner](public/images/vedakrishi-banner.png)
 
 🚀 **Live Demo**: [vedakrishi.vercel.app](https://vedakrishi.vercel.app)
 
