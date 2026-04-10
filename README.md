@@ -4,9 +4,9 @@
 
 ![VedaKrishi AI Banner](public/images/vedakrishi-banner.png)
 
-🚀 **Live Demo**: [vedakrishi.vercel.app](https://vedakrishi.vercel.app)
+🚀 **Live Demo**: [veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app/)
 
-[![Vercel Deployment](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://vedakrishi.vercel.app)
+[![Vercel Deployment](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://veda-krishi-ai.vercel.app/)
 [![License](https://img.shields.io/badge/license-MIT-gold?style=flat-square)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs)](https://nextjs.org)
 [![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o-412991?style=flat-square&logo=openai)](https://openai.com)
@@ -111,7 +111,7 @@ We're building the future of Bharat's agriculture. Feel free to fork the repo, e
 - **Architects**: VedaKrishi Team
 - **Engine**: ⚡ GPT-4o + LLaMA 3.1 
 - **Soul**: 🌾 140 Million Farmers
-- **Live Ecosystem**: [vedakrishi.vercel.app](https://vedakrishi.vercel.app)
+- **Live Ecosystem**: [veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app/)
 
 ---
 
