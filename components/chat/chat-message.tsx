@@ -193,6 +193,7 @@ export function ImageAnalysisMessage({ imageUrl, analysis, language }: ImageAnal
             </span>
           </div>
           <div className="max-h-48 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded crop previews use local object URLs, not optimizeable public assets. */}
             <img src={imageUrl} alt="Uploaded crop" className="w-full h-full object-cover" />
           </div>
           <div className="p-4 bg-card">

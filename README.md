@@ -71,10 +71,12 @@ Create a `.env.local` file in the root directory. You will need the following AP
 | :--- | :--- | :--- |
 | `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com) | Primary brain: GPT-4o chat, Vision, Whisper STT, and TTS audio. |
 | `GROQ_API_KEY` | [console.groq.com](https://console.groq.com/) | Hyper-fast fallback engine running Llama-3.1-8b-instant. |
+| `DATABASE_URL` | Neon/Supabase Postgres | Durable storage for community, marketplace, reports, and product activity. Local dev uses process memory if omitted. |
 
 ```env
 OPENAI_API_KEY=sk-your-openai-key-here
 GROQ_API_KEY=gsk_your-groq-key-here
+DATABASE_URL=postgres://user:password@host/db?sslmode=require
 ```
 
 ### 3️⃣ Action!

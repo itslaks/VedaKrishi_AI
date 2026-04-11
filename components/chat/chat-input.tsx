@@ -133,6 +133,7 @@ export function ChatInput({ onSend, onImageUpload, isLoading, language, onStop }
       {imagePreview && (
         <div className="mb-3 relative inline-block">
           <div className="rounded-xl overflow-hidden border-2 border-primary/30 shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element -- Local FileReader previews are not served by Next image optimization. */}
             <img 
               src={imagePreview} 
               alt="Upload preview" 

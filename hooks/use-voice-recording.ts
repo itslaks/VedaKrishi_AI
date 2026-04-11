@@ -15,6 +15,37 @@ export function useVoiceRecording({ onTranscription, language = 'hi' }: UseVoice
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
 
+  const transcribeAudio = useCallback(async (audioBlob: Blob) => {
+    setIsTranscribing(true)
+    setError(null)
+
+    try {
+      const formData = new FormData()
+      formData.append('audio', audioBlob)
+      formData.append('language', language)
+
+      const response = await fetch('/api/speech-to-text', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        throw new Error('Transcription failed')
+      }
+
+      const data = await response.json()
+
+      if (data.text && onTranscription) {
+        onTranscription(data.text)
+      }
+    } catch (err) {
+      console.error('Transcription error:', err)
+      setError('Failed to transcribe audio. Please try again.')
+    } finally {
+      setIsTranscribing(false)
+    }
+  }, [language, onTranscription])
+
   const startRecording = useCallback(async () => {
     try {
       setError(null)
@@ -58,7 +89,7 @@ export function useVoiceRecording({ onTranscription, language = 'hi' }: UseVoice
       console.error('Error starting recording:', err)
       setError('Could not access microphone. Please grant permission.')
     }
-  }, [])
+  }, [transcribeAudio])
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && isRecording) {
@@ -66,37 +97,6 @@ export function useVoiceRecording({ onTranscription, language = 'hi' }: UseVoice
       setIsRecording(false)
     }
   }, [isRecording])
-
-  const transcribeAudio = async (audioBlob: Blob) => {
-    setIsTranscribing(true)
-    setError(null)
-
-    try {
-      const formData = new FormData()
-      formData.append('audio', audioBlob)
-      formData.append('language', language)
-
-      const response = await fetch('/api/speech-to-text', {
-        method: 'POST',
-        body: formData,
-      })
-
-      if (!response.ok) {
-        throw new Error('Transcription failed')
-      }
-
-      const data = await response.json()
-      
-      if (data.text && onTranscription) {
-        onTranscription(data.text)
-      }
-    } catch (err) {
-      console.error('Transcription error:', err)
-      setError('Failed to transcribe audio. Please try again.')
-    } finally {
-      setIsTranscribing(false)
-    }
-  }
 
   return {
     isRecording,

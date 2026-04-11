@@ -16,7 +16,7 @@ interface SuggestedQuestionsProps {
   language: LanguageCode
 }
 
-const QUESTIONS: Record<LanguageCode, Array<{ icon: typeof Sprout; question: string; label: string }>> = {
+const QUESTIONS: Partial<Record<LanguageCode, Array<{ icon: typeof Sprout; question: string; label: string }>>> = {
   en: [
     { icon: Sprout, question: 'What crops should I plant this Kharif season?', label: 'Crop Selection' },
     { icon: Bug, question: 'How do I control pests in my tomato crop organically?', label: 'Pest Control' },
@@ -116,7 +116,7 @@ const QUESTIONS: Record<LanguageCode, Array<{ icon: typeof Sprout; question: str
 }
 
 export function SuggestedQuestions({ onSelect, language }: SuggestedQuestionsProps) {
-  const questions = QUESTIONS[language] || QUESTIONS.en
+  const questions = QUESTIONS[language] ?? QUESTIONS.en!
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">

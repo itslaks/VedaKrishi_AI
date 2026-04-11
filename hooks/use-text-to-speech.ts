@@ -14,6 +14,16 @@ export function useTextToSpeech({ language = 'hi' }: UseTextToSpeechOptions = {}
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const currentTextRef = useRef<string>('')
 
+  const stop = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current.currentTime = 0
+      audioRef.current = null
+    }
+    setIsSpeaking(false)
+    setIsLoading(false)
+  }, [])
+
   const speak = useCallback(async (text: string) => {
     if (!text.trim()) return
 
@@ -67,17 +77,7 @@ export function useTextToSpeech({ language = 'hi' }: UseTextToSpeechOptions = {}
       setError('Failed to generate speech. Please try again.')
       setIsLoading(false)
     }
-  }, [language])
-
-  const stop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
-      audioRef.current = null
-    }
-    setIsSpeaking(false)
-    setIsLoading(false)
-  }, [])
+  }, [language, stop])
 
   const toggle = useCallback(async (text: string) => {
     if (isSpeaking) {

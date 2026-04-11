@@ -1,57 +1,52 @@
 import OpenAI from 'openai'
+import { z } from 'zod'
+import { requireSecret } from '@/lib/env'
+import { jsonError, languageSchema, parseJson, withSecurity } from '@/lib/security'
 
 export const maxDuration = 60
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
-
-// OpenAI TTS-1 supports multilingual output naturally.
-// Voice selection optimised for each language's tone and clarity.
 type OpenAIVoice = 'alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer'
 
 const VOICE_FOR_LANGUAGE: Record<string, OpenAIVoice> = {
-  // Indian regional languages
-  en: 'nova',     // Clear, warm English
-  hi: 'nova',     // Hindi — nova works best
-  ta: 'nova',     // Tamil
-  te: 'nova',     // Telugu
-  kn: 'nova',     // Kannada
-  ml: 'nova',     // Malayalam
-  bn: 'shimmer',  // Bengali — shimmer for softer tone
-  mr: 'nova',     // Marathi
-  gu: 'nova',     // Gujarati
-  pa: 'alloy',    // Punjabi — alloy for vibrant tone
-  or: 'nova',     // Odia
-  as: 'nova',     // Assamese
-  // International languages
-  de: 'onyx',     // German — onyx for deeper, authoritative tone
-  fr: 'shimmer',  // French — shimmer for smooth French cadence
-  es: 'nova',     // Spanish — nova works well with Spanish
+  en: 'nova',
+  hi: 'nova',
+  ta: 'nova',
+  te: 'nova',
+  kn: 'nova',
+  ml: 'nova',
+  bn: 'shimmer',
+  mr: 'nova',
+  gu: 'nova',
+  pa: 'alloy',
+  or: 'nova',
+  as: 'nova',
+  de: 'onyx',
+  fr: 'shimmer',
+  es: 'nova',
 }
 
-// Whisper language code lookup (used for reference, TTS is language-agnostic)
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English', hi: 'Hindi', ta: 'Tamil', te: 'Telugu',
-  kn: 'Kannada', ml: 'Malayalam', bn: 'Bengali', mr: 'Marathi',
-  gu: 'Gujarati', pa: 'Punjabi', or: 'Odia', as: 'Assamese',
-  de: 'German', fr: 'French', es: 'Spanish',
-}
+const ttsRequestSchema = z.object({
+  // Explicit product exemption from the default 397-character input cap:
+  // TTS must read longer AI answers, but the upper bound stays below OpenAI's
+  // request limit to reduce abuse and avoid upstream truncation surprises.
+  text: z.string().trim().min(1).max(3800),
+  language: languageSchema.default('en'),
+}).strict()
 
 export async function POST(req: Request) {
-  try {
-    const { text, language = 'en' } = await req.json()
-
-    if (!text || typeof text !== 'string') {
-      return Response.json({ error: 'No text provided' }, { status: 400 })
+  return withSecurity(req, {
+    route: '/api/text-to-speech',
+    methods: ['POST'],
+    rateLimit: { maxByIp: 20, maxByUser: 50, windowMs: 60_000 },
+  }, async () => {
+    let openai: OpenAI
+    try {
+      openai = new OpenAI({ apiKey: requireSecret('OPENAI_API_KEY') })
+    } catch {
+      return jsonError(503, 'service_unavailable', 'Speech generation is temporarily unavailable.')
     }
 
-    if (!process.env.OPENAI_API_KEY) {
-      return Response.json({ error: 'OpenAI API key not configured' }, { status: 503 })
-    }
-
-    // Limit text length for TTS (OpenAI limit is 4096 chars)
-    // Trim at sentence boundary if possible
+    const { text, language } = await parseJson(req, ttsRequestSchema)
     let truncatedText = text.slice(0, 3800)
     if (text.length > 3800) {
       const lastSentence = truncatedText.lastIndexOf('.')
@@ -59,16 +54,14 @@ export async function POST(req: Request) {
     }
 
     const voice = VOICE_FOR_LANGUAGE[language] || 'nova'
-    
-    console.log(`TTS: lang=${language} (${LANGUAGE_NAMES[language] || 'Unknown'}), voice=${voice}, chars=${truncatedText.length}`)
+    console.log(`TTS request accepted: lang=${language}, voice=${voice}, chars=${truncatedText.length}`)
 
-    // Generate speech — TTS-1 model handles all listed languages natively
     const mp3Response = await openai.audio.speech.create({
       model: 'tts-1',
       voice,
       input: truncatedText,
       response_format: 'mp3',
-      speed: language === 'de' ? 0.92 : 0.96, // Slightly slower for German
+      speed: language === 'de' ? 0.92 : 0.96,
     })
 
     const audioBuffer = await mp3Response.arrayBuffer()
@@ -81,11 +74,5 @@ export async function POST(req: Request) {
         'X-Voice': voice,
       },
     })
-  } catch (error: any) {
-    console.error('Text-to-speech error:', error?.message || error)
-    return Response.json(
-      { error: 'Failed to generate speech. Please check your OpenAI API key.' },
-      { status: 500 }
-    )
-  }
+  })
 }

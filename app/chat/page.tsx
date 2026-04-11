@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { 
   Leaf, ArrowLeft, Trash2, Sprout, Bug, CloudRain, 
   Droplets, Building2, Wheat, Sparkles,
-  MessageCircle, Camera, Video
+  MessageCircle, Camera, Video, History, Plus, X
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ChatMessage, ImageAnalysisMessage } from '@/components/chat/chat-message'
@@ -17,6 +17,7 @@ import { SuggestedQuestions } from '@/components/chat/suggested-questions'
 import { WorkflowStatus } from '@/components/chat/workflow-status'
 import { LanguagePickerModal } from '@/components/chat/language-picker-modal'
 import { cn } from '@/lib/utils'
+import { useChatHistory } from '@/hooks/use-chat-history'
 
 interface ImageAnalysis {
   id: string
@@ -50,6 +51,9 @@ export default function ChatPage() {
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false)
   const [currentTool, setCurrentTool] = useState<string | undefined>()
   const [analysisError, setAnalysisError] = useState<string | null>(null)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [conversationId, setConversationId] = useState(() => `chat_${Date.now().toString(36)}`)
+  const { items: chatHistory, save: saveChatHistory, remove: removeChatHistory, clear: clearChatHistory } = useChatHistory()
 
   const { messages, sendMessage, status, setMessages, stop } = useChat({
     transport: new DefaultChatTransport({ 
@@ -61,6 +65,16 @@ export default function ChatPage() {
   })
 
   const isLoading = status === 'streaming' || status === 'submitted'
+
+  useEffect(() => {
+    if (!hasPickedLanguage || messages.length === 0 || isLoading) return
+    const timeout = window.setTimeout(() => {
+      saveChatHistory(conversationId, language, messages).catch(() => {
+        // Chat history is a local convenience; it must never interrupt the farmer's active chat.
+      })
+    }, 500)
+    return () => window.clearTimeout(timeout)
+  }, [conversationId, hasPickedLanguage, isLoading, language, messages, saveChatHistory])
 
   // Track active tool invocations
   useEffect(() => {
@@ -168,6 +182,28 @@ export default function ChatPage() {
     setImageAnalyses([])
     setAnalysisError(null)
     setHasPickedLanguage(false)
+    setConversationId(`chat_${Date.now().toString(36)}`)
+    setIsHistoryOpen(false)
+  }
+
+  const handleNewChat = () => {
+    setMessages([])
+    setImageAnalyses([])
+    setAnalysisError(null)
+    setConversationId(`chat_${Date.now().toString(36)}`)
+    setIsHistoryOpen(false)
+  }
+
+  const handleLoadChat = (id: string) => {
+    const item = chatHistory.find((historyItem) => historyItem.id === id)
+    if (!item) return
+    setLanguage(item.language)
+    setHasPickedLanguage(true)
+    setMessages(item.messages)
+    setImageAnalyses([])
+    setAnalysisError(null)
+    setConversationId(item.id)
+    setIsHistoryOpen(false)
   }
 
   const handleSelectQuestion = (question: string) => {
@@ -233,6 +269,16 @@ export default function ChatPage() {
               setLanguage(lang)
             }} />
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsHistoryOpen((open) => !open)}
+            className="h-9 px-2 text-muted-foreground hover:text-primary hover:bg-primary/10"
+            title="Chat history"
+          >
+            <History className="h-4 w-4" />
+            <span className="hidden sm:inline text-xs ml-1">History</span>
+          </Button>
           {(messages.length > 0 || imageAnalyses.length > 0) && (
             <Button
               variant="ghost"
@@ -246,6 +292,68 @@ export default function ChatPage() {
           )}
         </div>
       </header>
+
+      {isHistoryOpen && (
+        <div className="absolute right-3 top-16 z-30 w-[min(92vw,360px)] rounded-lg border border-border bg-background shadow-xl">
+          <div className="flex items-center justify-between border-b border-border px-3 py-2">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Chat history</p>
+              <p className="text-[11px] text-muted-foreground">Saved on this device</p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleNewChat} title="New chat">
+                <Plus className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsHistoryOpen(false)} title="Close history">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+          <div className="max-h-80 overflow-y-auto p-2">
+            {chatHistory.length === 0 ? (
+              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+                Your saved conversations will appear here.
+              </div>
+            ) : (
+              chatHistory.map((item) => (
+                <div key={item.id} className="group flex items-center gap-2 rounded-md px-2 py-2 hover:bg-secondary/50">
+                  <button
+                    type="button"
+                    onClick={() => handleLoadChat(item.id)}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {new Date(item.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                    </p>
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    onClick={() => removeChatHistory(item.id)}
+                    title="Delete chat"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
+          {chatHistory.length > 0 && (
+            <div className="border-t border-border px-3 py-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs text-muted-foreground hover:text-destructive"
+                onClick={clearChatHistory}
+              >
+                Clear saved history
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Chat Area */}
       <div 

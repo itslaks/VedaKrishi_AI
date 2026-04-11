@@ -9,20 +9,25 @@ import {
 import { createOpenAI } from '@ai-sdk/openai'
 import { createGroq } from '@ai-sdk/groq'
 import { z } from 'zod'
+import { getSecret, requireOneSecret } from '@/lib/env'
+import { assertSafePlainInput, languageSchema, withSecurity } from '@/lib/security'
 
 export const maxDuration = 60
 
-const openaiProvider = createOpenAI({ apiKey: process.env.OPENAI_API_KEY })
-const groqProvider = createGroq({ apiKey: process.env.GROQ_API_KEY })
-
 function getModel() {
-  if (process.env.OPENAI_API_KEY?.startsWith('sk-')) {
+  requireOneSecret(['OPENAI_API_KEY', 'GROQ_API_KEY'])
+  const openaiKey = getSecret('OPENAI_API_KEY')
+  const groqKey = getSecret('GROQ_API_KEY')
+
+  if (openaiKey?.startsWith('sk-')) {
+    const openaiProvider = createOpenAI({ apiKey: openaiKey })
     return openaiProvider('gpt-4o')
   }
-  if (process.env.GROQ_API_KEY) {
+  if (groqKey) {
+    const groqProvider = createGroq({ apiKey: groqKey })
     return groqProvider('llama-3.1-8b-instant')
   }
-  throw new Error('No AI provider configured. Set OPENAI_API_KEY or GROQ_API_KEY in .env.local')
+  throw new Error('No AI provider configured')
 }
 
 const SYSTEM_PROMPT = `You are VedaKrishi AI — an expert agricultural assistant for Indian farmers combining Vedic wisdom with modern science.
@@ -252,14 +257,24 @@ const INIT_GREETINGS: Record<string, string> = {
 }
 
 export async function POST(req: Request) {
-  try {
+  return withSecurity(req, {
+    route: '/api/chat',
+    methods: ['POST'],
+    rateLimit: { maxByIp: 30, maxByUser: 90, windowMs: 60_000 },
+  }, async () => {
     // Parse raw body — we check for initLang before touching UIMessage types
     const body = await req.json() as {
       messages?: UIMessage[]
       language?: string
       initLang?: string
     }
-    const { messages = [], language = 'en', initLang } = body
+    // The AI SDK message object is a documented transport contract. We preserve
+    // compatibility while rejecting prototype-pollution keys, template metacharacters,
+    // and unbounded strings before any model/provider call.
+    assertSafePlainInput(body, 1200)
+    const language = languageSchema.default('en').parse(body.language || 'en')
+    const initLang = body.initLang ? languageSchema.parse(body.initLang) : undefined
+    const messages = Array.isArray(body.messages) ? body.messages : []
 
     // ── INIT: Return greeting instantly, zero tokens ──────────────────────────
     if (initLang) {
@@ -305,11 +320,5 @@ export async function POST(req: Request) {
       onFinish: async ({ isAborted }) => { if (isAborted) return },
       consumeSseStream: consumeStream,
     })
-  } catch (error: any) {
-    console.error('Chat API error:', error)
-    return new Response(
-      JSON.stringify({ error: error.message || 'AI service unavailable' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    )
-  }
+  })
 }
