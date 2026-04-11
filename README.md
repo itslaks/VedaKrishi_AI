@@ -9,6 +9,9 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 - Added durable Neon Postgres storage through Vercel Marketplace using `DATABASE_URL`.
 - Added farmer chat history in the existing chat experience without changing the main UI flow.
 - Added live video field analysis that samples camera frames and runs them through the secured crop vision workflow.
+- Added farmer-facing People Community, Marketplace, and JeevaKrishi Intelligence pages.
+- Added JeevaKrishi Intelligence, a lifecycle advisor that combines crop, soil, stage, location, weather impact, smart tips, cost-saving strategies, alerts, and next best actions.
+- Added a provider-agnostic agriculture model council for plant health, crop stage, soil-water, tree/orchard, and weather-risk specialist adapters.
 - Hardened public API routes with rate limiting, strict request validation, safer JSON parsing, and secret handling.
 - Added People Community APIs for profiles, posts, insights, crop updates, comments, reports, and moderation hooks.
 - Added recommendation APIs for crop, input, practice, and next-best-action suggestions.
@@ -26,7 +29,11 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 - Verified live routes:
   - `/`
   - `/chat`
+  - `/intelligence`
+  - `/community`
+  - `/marketplace`
   - `/api/weather`
+  - `/api/jeevakrishi`
   - `/api/community/profiles`
   - `/api/community/posts`
 
@@ -35,6 +42,7 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 - Framework: Next.js 16 App Router
 - UI: React 19, Tailwind CSS, existing VedaKrishi visual system, browser camera capture for live field scans
 - AI: Vercel AI SDK, OpenAI, Groq fallback
+- Agriculture intelligence: JeevaKrishi lifecycle engine with optional specialist model adapters
 - Storage: Neon Postgres in production; in-memory fallback for local development when `DATABASE_URL` is absent
 - Validation: Zod schemas with strict unknown-field rejection
 - Testing: Vitest
@@ -47,6 +55,7 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 flowchart TD
     User["Farmer / Consumer"] --> UI["Next.js App Router UI"]
     UI --> Chat["Chat Experience + Local Chat History"]
+    UI --> Hub["JeevaKrishi / Community / Marketplace"]
     UI --> API["Next.js API Routes"]
     API --> Security["Security Guardrails: Rate Limits + Validation"]
     Security --> AI["OpenAI + Groq"]
@@ -65,6 +74,7 @@ flowchart TD
 | `POST /api/analyze-image` | Crop image analysis and crop-health guidance, including sampled live-video frames. |
 | `POST /api/speech-to-text` | Speech transcription. |
 | `POST /api/text-to-speech` | Spoken response generation. |
+| `POST /api/jeevakrishi` | Lifecycle intelligence for crop, soil, stage, weather impact, alerts, and cost-saving actions. |
 
 ### People Community
 
@@ -104,6 +114,14 @@ flowchart TD
 | `POST /api/marketplace/orders` | Create ordering intent without forcing payments. |
 | `POST /api/marketplace/messages` | Send listing or order-related messages. |
 
+### Farmer Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/intelligence` | JeevaKrishi Intelligence command center for lifecycle decisions. |
+| `/community` | Farmer posts, field insights, crop updates, and moderation reporting. |
+| `/marketplace` | Low-brokerage listing, search, order intent, and seller messaging. |
+
 ## Security Hardening
 
 - Public API routes use IP-based rate limits.
@@ -113,6 +131,7 @@ flowchart TD
 - Schemas reject unknown fields and enforce strict types.
 - String inputs are length-limited to 397 characters unless explicitly exempted by the schema.
 - Live video stays in the browser; only sampled JPEG frames are submitted to the existing secured image-analysis endpoint.
+- Agriculture specialist model adapters are configured only through server-side env vars and never exposed to the client.
 - Secrets are read only from environment variables and are not sent to the client or logs.
 - Startup checks fail safely when required production secrets are missing.
 - API-key rotation is handled by replacing Vercel environment values and redeploying.
@@ -134,6 +153,16 @@ Required:
 | `OPENAI_API_KEY` | OpenAI chat, vision, speech-to-text, and text-to-speech capabilities. |
 | `GROQ_API_KEY` | Groq fallback model access. |
 | `DATABASE_URL` | Durable Postgres storage. Already configured in Vercel production through Neon. |
+
+Optional specialist agriculture model adapter endpoints:
+
+| Variable | Purpose |
+| --- | --- |
+| `AGRI_VISION_MODEL_URL` | Plant health / crop disease vision adapter endpoint. |
+| `AGRI_TEXT_MODEL_URL` | Crop-stage agronomy text advisor endpoint. |
+| `AGRI_SOIL_MODEL_URL` | Soil and water optimization model endpoint. |
+| `AGRI_TREE_MODEL_URL` | Tree and orchard care model endpoint. |
+| `AGRI_WEATHER_MODEL_URL` | Weather impact and pest-risk specialist endpoint. |
 
 Never commit `.env.local`, `.vercel`, secrets, generated local databases, or temporary command notes.
 

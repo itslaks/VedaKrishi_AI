@@ -160,19 +160,20 @@ export function HeroSection() {
                   ))}
                 </h1>
                 <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                  <Link 
+                  <Link
                     href="/chat"
                     className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-full font-medium hover:bg-primary/90 transition-colors"
                   >
                     <MessageCircle className="h-5 w-5" />
                     Ask Your Question
                   </Link>
-                  <button 
+                  <Link
+                    href="/intelligence"
                     className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white px-6 py-3 rounded-full font-medium hover:bg-white/30 transition-colors"
                   >
                     <Mic className="h-5 w-5" />
-                    Voice Assistant
-                  </button>
+                    JeevaKrishi
+                  </Link>
                 </div>
               </div>
             </div>
@@ -222,10 +223,10 @@ export function HeroSection() {
         </p>
         <div className="mt-10 flex justify-center">
           <Link 
-            href="#features" 
+            href="/intelligence"
             className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium"
           >
-            Discover Features
+            Open JeevaKrishi Intelligence
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

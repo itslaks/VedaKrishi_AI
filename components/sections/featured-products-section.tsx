@@ -1,7 +1,7 @@
 "use client";
 
 import { FadeImage } from "@/components/fade-image";
-import { MessageCircle, Languages, Mic, Brain, Search, Shield } from "lucide-react";
+import { MessageCircle, Languages, Video, Brain, ShoppingBag, Users } from "lucide-react";
 
 const capabilities = [
   {
@@ -17,28 +17,28 @@ const capabilities = [
     icon: Languages,
   },
   {
-    title: "Voice Commands",
-    description: "Hands-Free",
+    title: "Live Video Field Scan",
+    description: "Camera Analysis",
     image: "/images/weather-farming.jpg",
-    icon: Mic,
+    icon: Video,
   },
   {
-    title: "Smart Recommendations",
-    description: "Personalized",
+    title: "JeevaKrishi Intelligence",
+    description: "Lifecycle Advisor",
     image: "/images/crop-field.jpg",
     icon: Brain,
   },
   {
-    title: "Knowledge Search",
-    description: "RAG Technology",
+    title: "Low-Brokerage Marketplace",
+    description: "Direct Discovery",
     image: "/images/soil-health.jpg",
-    icon: Search,
+    icon: ShoppingBag,
   },
   {
-    title: "Verified Information",
-    description: "Trusted Sources",
+    title: "People Community",
+    description: "Field Insights",
     image: "/images/harvest.jpg",
-    icon: Shield,
+    icon: Users,
   },
 ];
 
@@ -53,7 +53,7 @@ export function FeaturedProductsSection() {
           <span className="text-primary">Designed for Farmers.</span>
         </h2>
         <p className="mx-auto mt-6 max-w-lg text-muted-foreground">
-          Ask questions in your language, get instant answers backed by agricultural research, government databases, and expert knowledge.
+          Ask questions, scan crops, plan field decisions, share local insights, and connect produce to buyers from one farmer-first system.
         </p>
       </div>
 
