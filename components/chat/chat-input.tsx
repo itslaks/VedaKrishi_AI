@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Send, Mic, MicOff, Loader2, StopCircle, Camera, X, Video } from 'lucide-react'
 import { useVoiceRecording } from '@/hooks/use-voice-recording'
+import { LiveVideoAnalysis } from '@/components/chat/live-video-analysis'
 
 interface ChatInputProps {
   onSend: (message: string) => void
-  onImageUpload?: (file: File) => void
+  onImageUpload?: (file: File, context?: string) => Promise<void> | void
   isLoading: boolean
   language: string
   onStop?: () => void
@@ -43,6 +44,7 @@ export function ChatInput({ onSend, onImageUpload, isLoading, language, onStop }
   const [input, setInput] = useState('')
   const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [isLiveVideoOpen, setIsLiveVideoOpen] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   
@@ -200,6 +202,24 @@ export function ChatInput({ onSend, onImageUpload, isLoading, language, onStop }
           <Camera className="h-5 w-5 text-muted-foreground" />
         </Button>
 
+        {/* Live Video Analysis Button */}
+        <Button
+          type="button"
+          variant={isLiveVideoOpen ? "default" : "outline"}
+          size="icon"
+          onClick={() => setIsLiveVideoOpen((open) => !open)}
+          disabled={isRecording || isTranscribing}
+          className={cn(
+            "h-11 w-11 shrink-0 rounded-full transition-all",
+            isLiveVideoOpen
+              ? "bg-primary text-primary-foreground shadow-md"
+              : "border-border hover:border-primary hover:bg-primary/5"
+          )}
+          title="Start live crop video analysis"
+        >
+          <Video className={cn("h-5 w-5", !isLiveVideoOpen && "text-muted-foreground")} />
+        </Button>
+
         {/* Voice Recording Button */}
         <Button
           type="button"
@@ -277,11 +297,22 @@ export function ChatInput({ onSend, onImageUpload, isLoading, language, onStop }
         )}
       </form>
 
+      {isLiveVideoOpen && onImageUpload && (
+        <div className="mt-3">
+          <LiveVideoAnalysis
+            disabled={isRecording || isTranscribing}
+            isAnalyzing={isLoading}
+            onAnalyzeFrame={onImageUpload}
+            onClose={() => setIsLiveVideoOpen(false)}
+          />
+        </div>
+      )}
+
       {/* Feature hint */}
       <div className="mt-2 flex items-center justify-center gap-4 text-[10px] text-muted-foreground/60">
         <span className="flex items-center gap-1"><Camera className="h-3 w-3" /> Photo Analysis</span>
         <span className="flex items-center gap-1"><Mic className="h-3 w-3" /> Voice Input</span>
-        <span className="flex items-center gap-1 opacity-60"><Video className="h-3 w-3" /> Live Video (Coming Soon)</span>
+        <span className="flex items-center gap-1"><Video className="h-3 w-3" /> Live Video</span>
       </div>
     </div>
   )

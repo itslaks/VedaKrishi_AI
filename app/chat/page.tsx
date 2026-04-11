@@ -25,6 +25,7 @@ interface ImageAnalysis {
   analysis: string
   filename?: string
   timestamp: number
+  source?: 'photo' | 'live-video'
 }
 
 // Greeting messages per language after user picks
@@ -49,6 +50,7 @@ export default function ChatPage() {
   const chatContainerRef = useRef<HTMLDivElement>(null)
   const [imageAnalyses, setImageAnalyses] = useState<ImageAnalysis[]>([])
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false)
+  const [currentAnalysisSource, setCurrentAnalysisSource] = useState<ImageAnalysis['source']>('photo')
   const [currentTool, setCurrentTool] = useState<string | undefined>()
   const [analysisError, setAnalysisError] = useState<string | null>(null)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
@@ -129,15 +131,18 @@ export default function ChatPage() {
     sendMessage({ text })
   }
 
-  const handleImageUpload = async (file: File) => {
+  const handleImageUpload = async (file: File, context?: string) => {
     setIsAnalyzingImage(true)
     setAnalysisError(null)
     const imageUrl = URL.createObjectURL(file)
+    const source: ImageAnalysis['source'] = context ? 'live-video' : 'photo'
+    setCurrentAnalysisSource(source)
 
     try {
       const formData = new FormData()
       formData.append('image', file)
       formData.append('language', language)
+      if (context) formData.append('context', context)
 
       const response = await fetch('/api/analyze-image', {
         method: 'POST',
@@ -161,6 +166,7 @@ export default function ChatPage() {
         analysis: data.analysis || 'Unable to analyse the image at this time.',
         filename: file.name,
         timestamp: Date.now(),
+        source,
       }])
     } catch (error: any) {
       console.error('Image analysis error:', error)
@@ -171,6 +177,7 @@ export default function ChatPage() {
         analysis: `❌ **Analysis failed:** ${error.message || 'Please try again or describe the issue in text.'}\n\nTip: Make sure your image is clear and shows the crop/pest/soil clearly.`,
         filename: file.name,
         timestamp: Date.now(),
+        source,
       }])
     } finally {
       setIsAnalyzingImage(false)
@@ -435,10 +442,10 @@ export default function ChatPage() {
                   <p className="text-[9px] text-muted-foreground">Crop Disease ID</p>
                 </div>
                 <div className="bg-card border border-border rounded-xl p-3 text-center hover:border-primary/30 transition-colors relative">
-                  <Video className="h-5 w-5 text-primary/50 mx-auto mb-1.5" />
-                  <p className="text-[11px] font-medium text-foreground/60">Live Video</p>
-                  <p className="text-[9px] text-muted-foreground">Coming Soon</p>
-                  <div className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-400" />
+                  <Video className="h-5 w-5 text-primary mx-auto mb-1.5" />
+                  <p className="text-[11px] font-medium text-foreground">Live Video</p>
+                  <p className="text-[9px] text-muted-foreground">Field Scan</p>
+                  <div className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-green-500" />
                 </div>
               </div>
             </div>
@@ -483,6 +490,7 @@ export default function ChatPage() {
                 imageUrl={ia.imageUrl}
                 analysis={ia.analysis}
                 language={language}
+                source={ia.source}
               />
             ))}
 
@@ -490,7 +498,7 @@ export default function ChatPage() {
             {isAnalyzingImage && (
               <div className="flex gap-3 px-4 py-4 animate-in fade-in-0 slide-in-from-left-4 duration-300">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-green-600 text-white shadow-md">
-                  <Camera className="h-5 w-5" />
+                  {currentAnalysisSource === 'live-video' ? <Video className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
                 </div>
                 <div className="bg-card border border-border rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">

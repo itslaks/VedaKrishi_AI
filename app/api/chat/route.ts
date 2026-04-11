@@ -54,7 +54,7 @@ RESPONSE STYLE:
 
 TOOLS: Use tools for weather, crop schedules, government schemes, pest problems, market prices, soil questions.
 
-FUTURE: Live video field analysis coming soon!`
+LIVE VIDEO: Farmers can scan fields through the camera UI. Live video is sampled into still frames and analyzed through the secure crop image analysis flow.`
 
 const tools = {
   getWeatherInfo: tool({

@@ -170,26 +170,27 @@ interface ImageAnalysisMessageProps {
   imageUrl: string
   analysis: string
   language: string
+  source?: 'photo' | 'live-video'
 }
 
-export function ImageAnalysisMessage({ imageUrl, analysis, language }: ImageAnalysisMessageProps) {
+export function ImageAnalysisMessage({ imageUrl, analysis, language, source = 'photo' }: ImageAnalysisMessageProps) {
   const { isSpeaking, isLoading: ttsLoading, toggle, stop } = useTextToSpeech({ language })
   const [copied, setCopied] = useState(false)
+  const isLiveVideo = source === 'live-video'
 
   return (
     <div className="flex gap-3 px-4 py-4 animate-in fade-in-0 slide-in-from-left-4 duration-300">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-green-600 text-primary-foreground shadow-md">
-        <Camera className="h-5 w-5" />
+        {isLiveVideo ? <Video className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
       </div>
       <div className="flex flex-col gap-2 max-w-[85%] md:max-w-[75%] items-start">
         {/* Image Preview */}
         <div className="rounded-2xl overflow-hidden border border-border shadow-sm">
           <div className="bg-gradient-to-r from-primary to-green-600 px-4 py-2 flex items-center gap-2">
-            <Camera className="h-4 w-4 text-white" />
-            <span className="text-white text-xs font-semibold">Image Analysis</span>
+            {isLiveVideo ? <Video className="h-4 w-4 text-white" /> : <Camera className="h-4 w-4 text-white" />}
+            <span className="text-white text-xs font-semibold">{isLiveVideo ? 'Live Video Analysis' : 'Image Analysis'}</span>
             <span className="ml-auto text-white/60 text-[10px] flex items-center gap-1">
-              <Video className="h-3 w-3" />
-              Live video coming soon
+              {isLiveVideo ? 'Field scan frame' : 'Crop photo'}
             </span>
           </div>
           <div className="max-h-48 overflow-hidden">

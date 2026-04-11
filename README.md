@@ -8,6 +8,7 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 
 - Added durable Neon Postgres storage through Vercel Marketplace using `DATABASE_URL`.
 - Added farmer chat history in the existing chat experience without changing the main UI flow.
+- Added live video field analysis that samples camera frames and runs them through the secured crop vision workflow.
 - Hardened public API routes with rate limiting, strict request validation, safer JSON parsing, and secret handling.
 - Added People Community APIs for profiles, posts, insights, crop updates, comments, reports, and moderation hooks.
 - Added recommendation APIs for crop, input, practice, and next-best-action suggestions.
@@ -32,7 +33,7 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 ## Stack
 
 - Framework: Next.js 16 App Router
-- UI: React 19, Tailwind CSS, existing VedaKrishi visual system
+- UI: React 19, Tailwind CSS, existing VedaKrishi visual system, browser camera capture for live field scans
 - AI: Vercel AI SDK, OpenAI, Groq fallback
 - Storage: Neon Postgres in production; in-memory fallback for local development when `DATABASE_URL` is absent
 - Validation: Zod schemas with strict unknown-field rejection
@@ -61,7 +62,7 @@ flowchart TD
 | Route | Purpose |
 | --- | --- |
 | `POST /api/chat` | Main farmer assistant chat route. |
-| `POST /api/analyze-image` | Crop image analysis and crop-health guidance. |
+| `POST /api/analyze-image` | Crop image analysis and crop-health guidance, including sampled live-video frames. |
 | `POST /api/speech-to-text` | Speech transcription. |
 | `POST /api/text-to-speech` | Spoken response generation. |
 
@@ -111,6 +112,7 @@ flowchart TD
 - Request parsing is bounded and defensive to reduce deserialization and request-size risks.
 - Schemas reject unknown fields and enforce strict types.
 - String inputs are length-limited to 397 characters unless explicitly exempted by the schema.
+- Live video stays in the browser; only sampled JPEG frames are submitted to the existing secured image-analysis endpoint.
 - Secrets are read only from environment variables and are not sent to the client or logs.
 - Startup checks fail safely when required production secrets are missing.
 - API-key rotation is handled by replacing Vercel environment values and redeploying.
