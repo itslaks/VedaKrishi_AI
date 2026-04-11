@@ -1,125 +1,185 @@
-<div align="center">
+# VedaKrishi AI
 
-# 🌾 VedaKrishi AI — Bharat's Smartest Farming Companion
+VedaKrishi AI is a voice-first, AI-assisted farming companion for practical crop guidance, crop-health analysis, farmer community workflows, weather-aware alerts, and low-brokerage marketplace discovery.
 
-![VedaKrishi AI Banner](public/images/vedakrishi-banner.png)
+Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app)
 
-🚀 **Live Demo**: [veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app/)
+## What Changed Recently
 
-[![Vercel Deployment](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=flat-square&logo=vercel)](https://veda-krishi-ai.vercel.app/)
-[![License](https://img.shields.io/badge/license-MIT-gold?style=flat-square)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=nextdotjs)](https://nextjs.org)
-[![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o-412991?style=flat-square&logo=openai)](https://openai.com)
-[![Groq](https://img.shields.io/badge/Groq-Llama--3.1--8B-F55036?style=flat-square)](https://groq.com)
-[![Vercel AI SDK](https://img.shields.io/badge/Vercel_AI_SDK-v5-000?style=flat-square&logo=vercel)](https://sdk.vercel.ai)
+- Added durable Neon Postgres storage through Vercel Marketplace using `DATABASE_URL`.
+- Added farmer chat history in the existing chat experience without changing the main UI flow.
+- Hardened public API routes with rate limiting, strict request validation, safer JSON parsing, and secret handling.
+- Added People Community APIs for profiles, posts, insights, crop updates, comments, reports, and moderation hooks.
+- Added recommendation APIs for crop, input, practice, and next-best-action suggestions.
+- Added Farmer Journey guidance APIs for workflows, smart tips, cost-saving tips, alerts, and insight prompts.
+- Added provider-agnostic weather forecast and alerting APIs for storms, rainfall, and pest-risk heuristics.
+- Added marketplace APIs for listings, search, ordering intent, messaging, ratings, dispute hooks, and optional payment abstraction.
+- Added automated tests and quality gates for security helpers and new product modules.
 
-**VedaKrishi AI** is a premium, voice-first, AI-powered agricultural ecosystem designed to empower the 140 million hands that feed Bharat. By merging ancient Vedic agricultural wisdom with cutting-edge AI, VedaKrishi understands the nuanced needs of every farmer in their native tongue.
+## Current Production Status
 
----
+- Production URL: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app)
+- Hosting: Vercel
+- Database: Neon Postgres, connected through Vercel `DATABASE_URL`
+- Verified storage mode: `postgres`
+- Verified live routes:
+  - `/`
+  - `/chat`
+  - `/api/weather`
+  - `/api/community/profiles`
+  - `/api/community/posts`
 
-> *"Every farmer deserves expert guidance — not just the ones who can afford it."*
+## Stack
 
-</div>
+- Framework: Next.js 16 App Router
+- UI: React 19, Tailwind CSS, existing VedaKrishi visual system
+- AI: Vercel AI SDK, OpenAI, Groq fallback
+- Storage: Neon Postgres in production; in-memory fallback for local development when `DATABASE_URL` is absent
+- Validation: Zod schemas with strict unknown-field rejection
+- Testing: Vitest
+- Linting: ESLint with Next.js config
+- Deployment: Vercel
 
----
-
-## 🏗️ High-Level Architecture
-
-VedaKrishi AI is built on a highly distributed, ultra-fast agentic architecture that prioritizes accessibility and localized relevance.
+## Architecture
 
 ```mermaid
-graph TD
-    Farmer([Indian Farmer]) -->|Voice / Text / Image| UI[Next.js + Tailwind UI]
-    UI -->|Async Streaming| API[Next.js API Routes]
-    API -->|Reasoning & Planning| GPT4o[OpenAI GPT-4o]
-    API -->|High-Speed Fallback| Groq[Groq Llama-3.1-8B]
-    API -->|Visual Health Assessment| Vision[GPT-4o Vision API]
-    API -->|Voice Modalities| WhisperTTS[Whisper STT & TTS-1]
-    GPT4o -->|Agronomy Tools| Tools[Infographic Function Suite]
-    Tools -->|Real-time Market/Weather| API
+flowchart TD
+    User["Farmer / Consumer"] --> UI["Next.js App Router UI"]
+    UI --> Chat["Chat Experience + Local Chat History"]
+    UI --> API["Next.js API Routes"]
+    API --> Security["Security Guardrails: Rate Limits + Validation"]
+    Security --> AI["OpenAI + Groq"]
+    Security --> Product["Community / Recommendations / Journey / Weather / Marketplace"]
+    Product --> Store["Server Storage Adapter"]
+    Store --> Neon["Neon Postgres via DATABASE_URL"]
 ```
 
----
+## API Surface
 
-## ⚡ The Vibe & The Tech
+### AI and Voice
 
-VedaKrishi AI fuses an ultra-responsive Next.js App Router backbone with a stunning, nature-inspired, fluid UI crafted using Tailwind CSS v4 and Framer Motion. 
+| Route | Purpose |
+| --- | --- |
+| `POST /api/chat` | Main farmer assistant chat route. |
+| `POST /api/analyze-image` | Crop image analysis and crop-health guidance. |
+| `POST /api/speech-to-text` | Speech transcription. |
+| `POST /api/text-to-speech` | Spoken response generation. |
 
-### 🎭 AI Ecosystem Features
-- 🧠 **Dynamic Location-Aware Intelligence**: Tell it you're from Tamil Nadu, and it responds with seamless English & Tamil bilingual advice, automatically.
-- 🗣️ **Voice-First Design**: Speak your queries naturally in 12 regional languages. It transcribes, answers, and even speaks back using optimized localized TTS voices.
-- 🔬 **Computer Vision Crop Doctor**: Upload a leaf picture. Get a high-detail AI diagnosis identifying the disease, severity, organic treatments, and chemical alternatives.
-- 📉 **Visual Farming Dashboards**: Automatic generation of beautiful infographic cards mapping live weather, government schemes, NPK soil balances, and live market trends.
-- 🚀 **Zero-Latency Fallback**: The Groq hardware-accelerated Llama-3.1-8b engine instantly takes over if the primary cluster is slow, burning minimal tokens while retaining expert reasoning.
+### People Community
 
----
+| Route | Purpose |
+| --- | --- |
+| `GET /api/community/profiles` | List farmer profiles. |
+| `POST /api/community/profiles` | Create or update a farmer profile. |
+| `GET /api/community/posts` | List community posts, insights, and crop updates. |
+| `POST /api/community/posts` | Create a post, insight, or crop update. |
+| `POST /api/community/comments` | Add comments to community content. |
+| `POST /api/community/reports` | Report content for moderation review. |
 
-## 🚦 Quick Start for Harvesters 
+### Recommendations
 
-### 1️⃣ Environment Setup
-Clone the seeds of the project and install:
-```bash
-git clone https://github.com/yourusername/VedaKrishi_AI.git
-cd VedaKrishi_AI
-npm install
-```
+| Route | Purpose |
+| --- | --- |
+| `POST /api/recommendations` | Generate crop, input, practice, and next-best-action suggestions. |
 
-### 2️⃣ Secret Sauce (Environment Variables)
-Create a `.env.local` file in the root directory. You will need the following API keys to ignite the engine:
+### Journey and Tips
 
-| Variable | Source | Description |
-| :--- | :--- | :--- |
-| `OPENAI_API_KEY` | [platform.openai.com](https://platform.openai.com) | Primary brain: GPT-4o chat, Vision, Whisper STT, and TTS audio. |
-| `GROQ_API_KEY` | [console.groq.com](https://console.groq.com/) | Hyper-fast fallback engine running Llama-3.1-8b-instant. |
-| `DATABASE_URL` | Neon/Supabase Postgres | Durable storage for community, marketplace, reports, and product activity. Local dev uses process memory if omitted. |
+| Route | Purpose |
+| --- | --- |
+| `POST /api/journey` | Generate farmer workflow guidance, smart tips, savings ideas, alerts, and insights. |
+
+### Weather and Alerts
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/weather` | Provider-agnostic forecast and alert response with storm, rainfall, and pest-risk heuristics. |
+
+### Marketplace
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/marketplace/listings` | Search marketplace listings. |
+| `POST /api/marketplace/listings` | Create low-brokerage farmer or consumer listings. |
+| `POST /api/marketplace/orders` | Create ordering intent without forcing payments. |
+| `POST /api/marketplace/messages` | Send listing or order-related messages. |
+
+## Security Hardening
+
+- Public API routes use IP-based rate limits.
+- Routes that can identify a user also apply user/header-based limits.
+- Rate-limit failures return JSON `429` responses with `Retry-After` and standard rate-limit headers.
+- Request parsing is bounded and defensive to reduce deserialization and request-size risks.
+- Schemas reject unknown fields and enforce strict types.
+- String inputs are length-limited to 397 characters unless explicitly exempted by the schema.
+- Secrets are read only from environment variables and are not sent to the client or logs.
+- Startup checks fail safely when required production secrets are missing.
+- API-key rotation is handled by replacing Vercel environment values and redeploying.
+
+## Environment Variables
+
+Create `.env.local` for local development:
 
 ```env
-OPENAI_API_KEY=sk-your-openai-key-here
-GROQ_API_KEY=gsk_your-groq-key-here
+OPENAI_API_KEY=sk-your-openai-key
+GROQ_API_KEY=gsk-your-groq-key
 DATABASE_URL=postgres://user:password@host/db?sslmode=require
 ```
 
-### 3️⃣ Action!
-Ignite the development cluster:
+Required:
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI chat, vision, speech-to-text, and text-to-speech capabilities. |
+| `GROQ_API_KEY` | Groq fallback model access. |
+| `DATABASE_URL` | Durable Postgres storage. Already configured in Vercel production through Neon. |
+
+Never commit `.env.local`, `.vercel`, secrets, generated local databases, or temporary command notes.
+
+## Local Development
+
 ```bash
-npm run dev
+pnpm install
+pnpm dev
 ```
-Start your digital harvest at `http://localhost:3000`.
 
----
+Open [http://localhost:3000](http://localhost:3000).
 
-## ☁️ Deployment
+Useful checks:
 
-### Vercel (Recommended)
-This project is pre-configured for instant serverless deployment out of the box to Vercel.
-- The included `vercel.json` natively sets maximum API durations limits to 60s to completely rule out streaming timeouts.
-- Next.js configurations (`next.config.mjs`) are optimized for cloud-based edge runtimes.
-- Built-in React 19 concurrent boundaries keep the UX silky smooth even on spotty 3G village networks.
+```bash
+pnpm lint
+pnpm test
+pnpm typecheck
+pnpm build
+pnpm audit --prod
+```
 
----
+## Deployment
 
-## 🛠️ Tech Stack
-- **Backend Framework**: Next.js 16 (App Router), Vercel AI SDK v5
-- **Frontend Engine**: React 19, Tailwind CSS v4, Lucide React Icons
-- **LLM Cognitive Layer**: OpenAI GPT-4o (Primary), Groq LlaMA-3.1-8B (Fallback)
-- **Computer Vision**: OpenAI GPT-4o-Vision
-- **Modality Engine**: Whisper-1 (Speech-to-Text), OpenAI TTS-1 (Text-to-Speech)
+The app is deployed on Vercel:
 
----
+[https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app)
 
-## 🤝 Contribution & Community
-We're building the future of Bharat's agriculture. Feel free to fork the repo, experiment with localized hyper-models, or add new integration hooks for eNAM or open weather networks.
+Production uses Neon Postgres through the Vercel Marketplace integration. If `DATABASE_URL` is not present, the app falls back to non-durable in-memory storage locally; production should always use the Neon-backed `DATABASE_URL`.
 
-- **Architects**: VedaKrishi Team
-- **Engine**: ⚡ GPT-4o + LLaMA 3.1 
-- **Soul**: 🌾 140 Million Farmers
-- **Live Ecosystem**: [veda-krishi-ai.vercel.app](https://veda-krishi-ai.vercel.app/)
+## Key Rotation
 
----
+1. Add the new secret value in Vercel project environment variables.
+2. Redeploy the production app.
+3. Verify `/api/community/profiles` reports Postgres-backed behavior and AI routes respond.
+4. Revoke the old key from the provider dashboard.
+5. Do not print secrets in logs, commit messages, issues, or README updates.
 
-## 📜 License
-VedaKrishi AI is released under the [MIT License](LICENSE).
+## Quality Gates
 
----
+The latest verified build passed:
 
-*Grow with Knowledge. Harvest with Pride.* 🌱✨
+- `pnpm lint`
+- `pnpm test`
+- `pnpm typecheck`
+- `pnpm audit --prod`
+- `pnpm build`
+
+## License
+
+MIT
