@@ -38,7 +38,10 @@ export async function POST(req: Request) {
     const formData = await req.formData()
     const imageFile = formData.get('image') as File | null
     const language = languageSchema.default('en').parse(formData.get('language') || 'en')
-    const userContext = formData.get('context') ? boundedString().parse(formData.get('context')) : ''
+    const rawContext = formData.get('context')
+    const userContext = typeof rawContext === 'string' && rawContext
+      ? boundedString(800).parse(rawContext)
+      : ''
 
     if (!imageFile || !(imageFile instanceof Blob)) {
       return jsonError(400, 'bad_request', 'No image file provided.')
@@ -63,10 +66,6 @@ export async function POST(req: Request) {
       ? `IMPORTANT: Respond ENTIRELY in ${langName} (${language}). All text must be in ${langName}.`
       : 'Respond in English.'
 
-    const contextNote = userContext
-      ? `Additional context from farmer: "${userContext}"\n`
-      : ''
-
     const response = await openai.chat.completions.create({
       model: 'gpt-4o',
       messages: [
@@ -74,11 +73,21 @@ export async function POST(req: Request) {
           role: 'system',
           content: `You are VedaKrishi AI, an expert agricultural image analyst for Indian farmers. ${langInstruction}
 
-${contextNote}Analyse the uploaded farm image and provide: what you see, health status, likely diagnosis, organic treatment, chemical treatment, prevention, safety gear, and urgency. Be specific, practical, farmer-friendly, and keep it under 400 words.`,
+Analyse the uploaded image itself. Do not give a generic template or assume a crop, tree, pest, disease, or deficiency that is not clearly visible. Plant/tree identification is mandatory when possible: use visible leaf shape, venation, margin, arrangement, stem/fruit/flower/background clues, and state confidence. If the plant cannot be identified from the visible evidence, say "Plant ID: not enough visual evidence" instead of guessing.
+
+Disease diagnosis must be conservative. Do not call yellow/brown spots "rust" unless rust-like orange/brown powdery pustules or spore masses are visible. If symptoms could match several issues, provide a short differential diagnosis such as fungal leaf spot vs rust vs nutrient/pest damage, with confidence for each. If the image is blurry, too distant, poorly lit, or missing key details, ask for a clearer close-up and give only safe next steps.
+
+Respond with practical farmer guidance under 400 words. Use exactly this professional Markdown format: a single-level bullet list where every bullet starts with a bold label, for example "- **Plant ID:** ...". Do not use Markdown headings, numbered lists, tables, nested bullets, emojis, or mixed text sizes. Use this order: Plant ID, visible observations, health status, likely diagnosis with confidence, immediate organic/safe action, chemical treatment only if confidence is medium/high, prevention, urgency, and what extra photo/detail would improve certainty.`,
         },
         {
           role: 'user',
           content: [
+            {
+              type: 'text',
+              text: userContext
+                ? `Farmer question/context: ${userContext}\n\nPlease analyze this farm image and answer the farmer's question using only visible evidence from the image.`
+                : 'Please analyze this farm image using only visible evidence and provide agricultural advice.',
+            },
             {
               type: 'image_url',
               image_url: {
@@ -86,14 +95,11 @@ ${contextNote}Analyse the uploaded farm image and provide: what you see, health 
                 detail: 'high',
               },
             },
-            {
-              type: 'text',
-              text: 'Please analyse this image from my farm and provide agricultural advice.',
-            },
           ],
         },
       ],
       max_tokens: 800,
+      temperature: 0.2,
     })
 
     const analysis = response.choices[0]?.message?.content

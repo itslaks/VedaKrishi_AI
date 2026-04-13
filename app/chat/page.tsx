@@ -135,7 +135,7 @@ export default function ChatPage() {
     setIsAnalyzingImage(true)
     setAnalysisError(null)
     const imageUrl = URL.createObjectURL(file)
-    const source: ImageAnalysis['source'] = context ? 'live-video' : 'photo'
+    const source: ImageAnalysis['source'] = context?.startsWith('Live video crop scan frame') ? 'live-video' : 'photo'
     setCurrentAnalysisSource(source)
 
     try {
@@ -151,13 +151,13 @@ export default function ChatPage() {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}))
-        throw new Error(err.error || `Server error ${response.status}`)
+        throw new Error(err.error?.message || err.error || `Server error ${response.status}`)
       }
 
       const data = await response.json()
 
       if (data.error) {
-        throw new Error(data.analysis || 'Analysis failed')
+        throw new Error(data.error?.message || data.analysis || 'Analysis failed')
       }
 
       setImageAnalyses(prev => [...prev, {

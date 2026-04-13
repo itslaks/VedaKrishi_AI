@@ -193,17 +193,22 @@ export function ImageAnalysisMessage({ imageUrl, analysis, language, source = 'p
               {isLiveVideo ? 'Field scan frame' : 'Crop photo'}
             </span>
           </div>
-          <div className="max-h-48 overflow-hidden">
+          <div className="max-h-80 overflow-hidden bg-muted/40">
             {/* eslint-disable-next-line @next/next/no-img-element -- Uploaded crop previews use local object URLs, not optimizeable public assets. */}
-            <img src={imageUrl} alt="Uploaded crop" className="w-full h-full object-cover" />
+            <img src={imageUrl} alt="Uploaded crop" className="max-h-80 w-full object-contain" />
           </div>
-          <div className="p-4 bg-card">
-            <div className="prose prose-sm max-w-none dark:prose-invert">
+          <div className="bg-card p-4">
+            <div className="max-w-none text-sm leading-relaxed text-card-foreground">
               <ReactMarkdown
                 components={{
-                  p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed text-sm">{children}</p>,
-                  ul: ({ children }) => <ul className="mb-2 list-disc pl-4 text-sm">{children}</ul>,
+                  p: ({ children }) => <p className="mb-2 last:mb-0 text-sm leading-relaxed">{children}</p>,
+                  ul: ({ children }) => <ul className="mb-0 space-y-2">{children}</ul>,
+                  ol: ({ children }) => <ol className="mb-0 space-y-2">{children}</ol>,
+                  li: ({ children }) => <li className="list-none text-sm leading-relaxed">{children}</li>,
                   strong: ({ children }) => <strong className="font-semibold text-primary">{children}</strong>,
+                  h1: ({ children }) => <p className="mb-2 text-sm font-semibold leading-relaxed">{children}</p>,
+                  h2: ({ children }) => <p className="mb-2 text-sm font-semibold leading-relaxed">{children}</p>,
+                  h3: ({ children }) => <p className="mb-2 text-sm font-semibold leading-relaxed">{children}</p>,
                 }}
               >
                 {analysis}

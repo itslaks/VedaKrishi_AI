@@ -69,16 +69,8 @@ export function ChatInput({ onSend, onImageUpload, isLoading, language, onStop }
     const hasText = input.trim()
     if (!hasImage && !hasText) return
 
-    // Send image first (with optional context message)
     if (hasImage) {
-      onImageUpload(selectedFile!)
-      // If text also provided, add as a follow-up message context
-      if (hasText) {
-        // Small delay so image analysis and text don't race
-        setTimeout(() => {
-          onSend(input)
-        }, 100)
-      }
+      onImageUpload(selectedFile!, hasText ? input.trim() : undefined)
       setSelectedFile(null)
       setImagePreview(null)
       if (fileInputRef.current) fileInputRef.current.value = ''

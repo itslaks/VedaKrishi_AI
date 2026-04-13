@@ -9,6 +9,8 @@ Live production app: [https://veda-krishi-ai.vercel.app](https://veda-krishi-ai.
 - Added durable Neon Postgres storage through Vercel Marketplace using `DATABASE_URL`.
 - Added farmer chat history in the existing chat experience without changing the main UI flow.
 - Added live video field analysis that samples camera frames and runs them through the secured crop vision workflow.
+- Improved image and live-camera crop analysis so farmer questions are sent with the image, plant/tree identification is evidence-based, disease confidence is conservative, and unclear images ask for better close-ups instead of returning generic templates.
+- Improved crop-analysis cards with full-image previews and consistent professional text formatting for uploaded photos and sampled live-camera frames.
 - Added farmer-facing People Community, Marketplace, and JeevaKrishi Intelligence pages.
 - Added JeevaKrishi Intelligence, a lifecycle advisor that combines crop, soil, stage, location, weather impact, smart tips, cost-saving strategies, alerts, and next best actions.
 - Added a provider-agnostic agriculture model council for plant health, crop stage, soil-water, tree/orchard, and weather-risk specialist adapters.
@@ -71,7 +73,7 @@ flowchart TD
 | Route | Purpose |
 | --- | --- |
 | `POST /api/chat` | Main farmer assistant chat route. |
-| `POST /api/analyze-image` | Crop image analysis and crop-health guidance, including sampled live-video frames. |
+| `POST /api/analyze-image` | Evidence-based crop, plant/tree, and disease image analysis for uploaded photos and sampled live-video frames. |
 | `POST /api/speech-to-text` | Speech transcription. |
 | `POST /api/text-to-speech` | Spoken response generation. |
 | `POST /api/jeevakrishi` | Lifecycle intelligence for crop, soil, stage, weather impact, alerts, and cost-saving actions. |
@@ -130,7 +132,7 @@ flowchart TD
 - Request parsing is bounded and defensive to reduce deserialization and request-size risks.
 - Schemas reject unknown fields and enforce strict types.
 - String inputs are length-limited to 397 characters unless explicitly exempted by the schema.
-- Live video stays in the browser; only sampled JPEG frames are submitted to the existing secured image-analysis endpoint.
+- Live video stays in the browser; only sampled JPEG frames are submitted to the existing secured image-analysis endpoint, using the same conservative plant-ID and disease-confidence rules as photo uploads.
 - Agriculture specialist model adapters are configured only through server-side env vars and never exposed to the client.
 - Secrets are read only from environment variables and are not sent to the client or logs.
 - Startup checks fail safely when required production secrets are missing.

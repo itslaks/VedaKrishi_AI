@@ -13,6 +13,7 @@ describe('live video utilities', () => {
   it('adds crop-specific context for sampled frames', () => {
     const context = getLiveVideoFrameContext(3)
     expect(context).toContain('frame 3')
+    expect(context).toContain('plant identification')
     expect(context).toContain('crop health')
     expect(context).toContain('uncertainty')
   })
